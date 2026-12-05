@@ -27,8 +27,8 @@ jobs:
           node-version: 22
           cache: npm
 
-      # --force: this old Angular template has peer-dependency conflicts (same as locally)
-      - run: npm ci --force
+      # .npmrc (legacy-peer-deps) handles this old Angular template's peer conflicts
+      - run: npm ci
 
       # Only the browser we use, plus its OS libraries
       - run: npx playwright install --with-deps chromium
@@ -57,7 +57,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci --force
+      - run: npm ci
 
       - name: Download all blob reports
         uses: actions/download-artifact@v4
