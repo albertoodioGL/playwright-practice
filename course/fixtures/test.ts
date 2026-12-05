@@ -8,6 +8,20 @@ import seed from "../server/seed.json";
 
 const TEST_AGENT = seed.testAgent;
 
+// What POST /api/quotes accepts, and what it returns.
+export type QuoteInput = {
+  carrierId: number;
+  driverAge: number;
+  vehicleYear: number;
+  coverage: "basic" | "full";
+};
+export type Quote = QuoteInput & {
+  id: number;
+  carrierName: string;
+  premium: number;
+  createdAt: string;
+};
+
 // ---- 1. Declare the types of what the fixtures give you ----
 type TestFixtures = {
   navigateTo: NavigationPage; // plain page object
@@ -16,6 +30,8 @@ type TestFixtures = {
   api: APIRequestContext; // a logged-in API client (lesson 03)
   failOnConsoleErrors: boolean; // an OPTION a test can switch on with test.use()
   consoleGuard: void; // an AUTO fixture: runs for every test, nobody asks for it
+  quoteInput: QuoteInput; // an OPTION: the data newQuote creates; override with test.use()
+  newQuote: Quote; // a quote created through the API before the test, deleted after
 };
 
 type WorkerFixtures = {
@@ -67,6 +83,24 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     });
     await use(context);
     await context.dispose();
+  },
+
+  // Option fixture with the default quote data. A describe can change it:
+  //   test.use({ quoteInput: { carrierId: 2, driverAge: 22, vehicleYear: 2020, coverage: "full" } })
+  quoteInput: [{ carrierId: 3, driverAge: 30, vehicleYear: 2015, coverage: "basic" }, { option: true }],
+
+  // Test-scoped (a quote is mutable data, so never worker-scoped).
+  // Setup: create through the API. Teardown: delete it, even if the test failed.
+  newQuote: async ({ api, quoteInput }, use) => {
+    const response = await api.post("/api/quotes", { data: quoteInput });
+    expect(response.status(), "creating the test quote should succeed").toBe(201);
+    const quote: Quote = await response.json();
+
+    await use(quote);
+
+    // 404 is fine: the test may have deleted the quote itself.
+    const deleted = await api.delete(`/api/quotes/${quote.id}`);
+    expect([204, 404], "cleanup should delete the quote").toContain(deleted.status());
   },
 
   // Option fixture: default false; a file or describe can do test.use({ failOnConsoleErrors: true }).

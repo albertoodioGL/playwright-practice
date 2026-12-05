@@ -24,7 +24,7 @@ Then in the spec: `import { test, expect } from "../fixtures/test"` and `test("â
 - **On demand:** a fixture only runs if a test asks for it. `beforeEach` runs for every test in the block.
 - **Composable:** fixtures can depend on other fixtures (`api` depends on `apiToken` and `baseURL`).
 - **Setup and teardown in one place:** the code after `use()` always runs, even when the test fails.
-- **Typed:** autocomplete shows every fixture, with no global `cy` augmentation or `index.d.ts` hacks.
+- **Typed:** autocomplete shows every fixture, with no global type augmentation or `index.d.ts` hacks.
 
 ## The four kinds (all are in `fixtures/test.ts`)
 | Kind | Example | Use it for |
