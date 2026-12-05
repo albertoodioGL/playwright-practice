@@ -5,6 +5,11 @@
     "password": "practice-only-7f3k",
     "name": "Practice Agent"
   },
+  "testManager": {
+    "email": "manager@quotedesk.test",
+    "password": "practice-only-m4n8",
+    "name": "Practice Manager"
+  },
   "carriers": [
     { "id": 1, "name": "Lone Star Mutual", "basePremium": 900 },
     { "id": 2, "name": "Gulf Coast Casualty", "basePremium": 1000 },

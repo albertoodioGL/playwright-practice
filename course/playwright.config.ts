@@ -12,6 +12,8 @@ import path from "path";
 export const ANGULAR_URL = "http://localhost:4200";
 export const QUOTE_DESK_URL = "http://localhost:4300";
 export const AGENT_STATE = path.join(__dirname, ".auth/agent.json");
+// Lesson 04: one saved session per role. The setup project writes both files.
+export const MANAGER_STATE = path.join(__dirname, ".auth/manager.json");
 
 export default defineConfig({
   testDir: "./tests",

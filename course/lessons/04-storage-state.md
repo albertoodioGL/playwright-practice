@@ -1,6 +1,6 @@
 # 04 · Reusing login with `storageState`
 
-**Code:** `tests/auth.setup.ts`, `tests/04-storage-state.spec.ts`, the `setup` and `quote-desk` projects in `playwright.config.ts`
+**Code:** `tests/auth.setup.ts`, `tests/04-storage-state.spec.ts`, `pages/ApprovalsPage.ts`, the `setup` and `quote-desk` projects in `playwright.config.ts`
 
 ## The idea
 Logging in through the UI in every test is slow and is the #1 source of setup flakiness. Instead:
@@ -18,9 +18,28 @@ Logging in through the UI in every test is slow and is the #1 source of setup fl
 
 Open `course/.auth/agent.json` after a run to see what gets saved: the `session` cookie (HttpOnly included) and any localStorage origins.
 
+## Two roles: agent and manager
+Quote Desk has two users. The **agent** creates quotes; the **manager** approves them on `/approvals`. Each role gets its own setup test and its own file:
+
+| Role | Setup test | File | Used by |
+|---|---|---|---|
+| Agent | `log in as the practice agent` | `.auth/agent.json` (`AGENT_STATE`) | Every quote-desk test, through the project's `use.storageState` |
+| Manager | `log in as the practice manager` | `.auth/manager.json` (`MANAGER_STATE`) | Only tests that ask for it |
+
+There are two ways to use the second role:
+- **A whole block as the manager:** `test.use({ storageState: MANAGER_STATE })`. The default `page` is the manager.
+- **Both users in one test:** ask for `browser` and create two contexts, one per file. The spec's "agent submits a quote, manager approves it" does this. Each context gets its own `newPage()`, and each context is closed at the end.
+
+```ts
+const agentContext   = await browser.newContext({ storageState: AGENT_STATE });
+const managerContext = await browser.newContext({ storageState: MANAGER_STATE });
+```
+
+The spec also checks **authorization**: the agent is logged in, but `POST /api/quotes/:id/approve` returns **403**. Being authenticated isn't the same as being allowed.
+
 ## Patterns in the spec
 - **Logged-out tests:** `test.use({ storageState: { cookies: [], origins: [] } })` for a `describe` block.
-- **Two roles in one test:** `browser.newContext({ storageState: … })` twice, for example agent vs. admin, or a chat between two users. Each context is an isolated "incognito profile".
+- **Two roles in one test:** `browser.newContext({ storageState: … })` twice, as in the agent and manager test above. Each context is an isolated "incognito profile".
 - **Logout tests must not use the shared session.** Logging out kills that session on the server for *every* test reusing `agent.json`. Log in fresh in that test.
 
 ## Gotchas
@@ -42,5 +61,5 @@ Open `course/.auth/agent.json` after a run to see what gets saved: the `session`
 
 ## Exercise
 1. Switch `auth.setup.ts` to the API login (uncomment the alternative) and compare setup time in the report.
-2. Imagine a second role, "manager". Sketch the config change: a second setup test, a second state file, and either a second project or `test.use({ storageState: MANAGER_STATE })`. Write it out, even if Quote Desk has only one user.
+2. The two-role test creates and closes its contexts by hand. Move them into fixtures, `agentPage` and `managerPage`, so each context closes itself after `use()`. Then rewrite the test with them.
 3. Delete `course/.auth/agent.json` and run `npx playwright test -c course 04`. Why does it still work?
