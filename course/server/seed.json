@@ -1,0 +1,13 @@
+{
+  "_comment": "Test-only seed data for the local Quote Desk practice server (localhost:4300). Not a real account.",
+  "testAgent": {
+    "email": "agent@quotedesk.test",
+    "password": "practice-only-7f3k",
+    "name": "Practice Agent"
+  },
+  "carriers": [
+    { "id": 1, "name": "Lone Star Mutual", "basePremium": 900 },
+    { "id": 2, "name": "Gulf Coast Casualty", "basePremium": 1000 },
+    { "id": 3, "name": "Hill Country Insurance", "basePremium": 1100 }
+  ]
+}

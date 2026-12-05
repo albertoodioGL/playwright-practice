@@ -1,0 +1,77 @@
+# LESSON 08: CI and sharding
+# Splits the course suite across 3 machines in parallel, then merges the 3 reports into one.
+# Trigger: every push/PR that touches the course, or manually from the Actions tab.
+name: Playwright course
+
+on:
+  push:
+    paths: ["course/**", ".github/workflows/playwright-course.yml"]
+  pull_request:
+    paths: ["course/**"]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false # let every shard finish, so you see ALL failures
+      matrix:
+        shardIndex: [1, 2, 3]
+        shardTotal: [3]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # --force: this old Angular template has peer-dependency conflicts (same as locally)
+      - run: npm ci --force
+
+      # Only the browser we use, plus its OS libraries
+      - run: npx playwright install --with-deps chromium
+
+      # CI=true is set by GitHub, so the config switches to: retries 2, blob reporter,
+      # forbidOnly, and webServer starts fresh servers (reuseExistingServer = false).
+      - name: Run shard ${{ matrix.shardIndex }} of ${{ matrix.shardTotal }}
+        run: npx playwright test -c course --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
+
+      - name: Upload blob report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: blob-report-${{ matrix.shardIndex }}
+          path: course/blob-report
+          retention-days: 1
+
+  merge-reports:
+    # Runs even if some shards failed: that's exactly when you need the report.
+    if: ${{ !cancelled() }}
+    needs: [test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --force
+
+      - name: Download all blob reports
+        uses: actions/download-artifact@v4
+        with:
+          path: all-blob-reports
+          pattern: blob-report-*
+          merge-multiple: true
+
+      - name: Merge into one HTML report
+        run: npx playwright merge-reports --reporter html ./all-blob-reports
+
+      - name: Upload HTML report
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 14
