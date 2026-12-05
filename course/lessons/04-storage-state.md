@@ -18,14 +18,6 @@ Logging in through the UI in every test is slow and is the #1 source of setup fl
 
 Open `course/.auth/agent.json` after a run to see what gets saved: the `session` cookie (HttpOnly included) and any localStorage origins.
 
-## Cypress → Playwright
-| Cypress | Playwright |
-|---|---|
-| `cy.session("agent", () => login())` caches per spec/run | Setup project + `storageState` file shared by **all workers** |
-| `cy.session` validates with a `validate()` callback | Assert something in the setup test *before* saving (we wait for `current-user`) |
-| Clearing session between tests (`testIsolation`) | Isolation is the default: every test gets a **fresh context**, loaded from the file |
-| Multiple users = multiple `cy.session` keys | Multiple setup tests + files (`agent.json`, `admin.json`), chosen per project or per `test.use()` |
-
 ## Patterns in the spec
 - **Logged-out tests:** `test.use({ storageState: { cookies: [], origins: [] } })` for a `describe` block.
 - **Two roles in one test:** `browser.newContext({ storageState: … })` twice, for example agent vs. admin, or a chat between two users. Each context is an isolated "incognito profile".

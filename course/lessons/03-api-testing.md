@@ -24,14 +24,6 @@ expect(quote).toMatchObject({ carrierName: "Gulf Coast Casualty", premium: 1400 
 1. **Test the API itself:** status codes, contract or shape, validation messages, auth rules. Fast and stable.
 2. **Arrange and clean up for UI tests:** create the policy, customer or quote through the API in milliseconds, then use the UI only for the part the test is about. This is the biggest speed and stability win in any E2E suite, and interviewers love hearing it.
 
-## Cypress → Playwright
-| Cypress | Playwright |
-|---|---|
-| `cy.request()` (queued, chainable) | `await request.get()/post()…` (a plain promise) |
-| `cy.request` automatically shares browser cookies | `request` fixture shares **storageState**; `page.request` shares the **live page's** cookies |
-| Response in `.then(res => res.body)` | `await response.json()`, `.text()`, `.status()`, `.headers()`, `.ok()` |
-| `failOnStatusCode: false` to allow 4xx | Playwright **never throws on 4xx/5xx** by default; you assert on the status. Pass `failOnStatusCode: true` if you want it to throw |
-
 ## What to assert (beyond "200 OK")
 - **Status** *and* **body**. A 200 with `{ error: … }` is still a bug.
 - **Contract/shape:** `expect(carrier).toEqual({ id: expect.any(Number), name: expect.any(String) })`. The lesson's test also proves `basePremium` (internal data) **doesn't leak**.

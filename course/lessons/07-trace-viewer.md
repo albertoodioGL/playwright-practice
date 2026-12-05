@@ -40,15 +40,6 @@ Override from the CLI with `--trace on`.
 | **Headed + slowMo** | `--headed`, `use: { launchOptions: { slowMo: 500 } }` | Watching a quick visual check |
 | **Attachments** | `testInfo.attach(name, { body })` | Adding API payloads or data to the report |
 
-## Cypress → Playwright
-| Cypress | Playwright |
-|---|---|
-| Time-travel in the open-mode runner (live only) | **Trace Viewer**: time travel that's **saved to a file** and works on CI runs |
-| Cypress Cloud Test Replay (paid) | Traces + HTML report, free, kept as a CI artifact |
-| `cy.pause()` / `.debug()` | `await page.pause()` / `--debug` |
-| Selector Playground | UI Mode locator picker / `codegen` |
-| Screenshots and videos on failure | `screenshot: "only-on-failure"`, `video: "retain-on-failure"` |
-
 ## Interview questions
 **"A test passes locally but fails in CI. Walk me through it."**
 > Open the trace artifact from the failed run. Find the failing action, then check the DOM snapshot and the network tab: often it's a slower environment, different data, a 500 from a dependency, or a timing race the test didn't wait for properly. Reproduce locally with the same conditions (`CI=1`, same browser, `--repeat-each=10`, workers=1 vs many). Fix the root cause: a web-first assertion, waiting on the right response, or isolating data. Never add `waitForTimeout`.

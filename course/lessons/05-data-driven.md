@@ -35,13 +35,6 @@ npx playwright test -c course --grep @smoke
 npx playwright test -c course --grep-invert @slow
 ```
 
-## Cypress → Playwright
-| Cypress | Playwright |
-|---|---|
-| `data.forEach(row => it(row.name, …))` | Same idea: `for (const row of data) test(row.name, …)` |
-| `cy.fixture("rows.json").then(…)` inside a test (one test, many rows) | Import the data at the top and generate **separate tests**: better reporting and parallelism |
-| `@cypress/grep` plugin for tags | Built in: `{ tag }`, `--grep`, `--grep-invert` |
-
 ## Other parameterization tools (know they exist)
 - **Projects as parameters:** the same tests under different `use` values (browsers, locales, roles, environments). Example: `projects: [{ name: "en", use: { locale: "en-US" } }, { name: "es", use: { locale: "es-ES" } }]`.
 - **Option fixtures** (lesson 02): `test.use({ carrier: "Gulf Coast" })` per describe.

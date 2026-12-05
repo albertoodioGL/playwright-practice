@@ -1,9 +1,9 @@
-# Playwright for Cypress engineers: the missing chapters
+# Playwright: the missing chapters
 
-A hands-on course covering the topics the Udemy course (Sections 1–5) didn't reach yet, and the ones interviewers dig into most for someone coming from Cypress.
+A hands-on course covering the topics the Udemy course (Sections 1–5) didn't reach yet, and the ones interviewers dig into most.
 
 Every lesson has two parts:
-- **`lessons/NN-*.md`**: the concept, the Cypress → Playwright comparison, gotchas, interview questions with model answers, and an exercise.
+- **`lessons/NN-*.md`**: the concept, gotchas, interview questions with model answers, and an exercise.
 - **`tests/NN-*.spec.ts`**: runnable, commented code. Read it next to the notes, then break it on purpose.
 
 ## Syllabus
@@ -11,11 +11,11 @@ Every lesson has two parts:
 | # | Lesson | App under test | Interview angle |
 |---|---|---|---|
 | 01 | [Page Object Model](lessons/01-page-object-model.md) | ngx-admin (Angular) | "How do you structure a framework?" |
-| 02 | [Fixtures](lessons/02-fixtures.md) | ngx-admin | "What replaces custom commands / beforeEach?" |
+| 02 | [Fixtures](lessons/02-fixtures.md) | ngx-admin | "How do you share setup and teardown across tests?" |
 | 03 | [API testing with `request`](lessons/03-api-testing.md) | Quote Desk | "Do you test APIs? How do you set up test data?" |
 | 04 | [Reusing login with `storageState`](lessons/04-storage-state.md) | Quote Desk | "How do you avoid logging in in every test?" |
 | 05 | [Data-driven tests](lessons/05-data-driven.md) | Quote Desk | "How do you cover 10 carriers × 6 rules?" |
-| 06 | [Network mocking with `page.route`](lessons/06-network-mocking.md) | Quote Desk | "cy.intercept equivalent? Testing error states?" |
+| 06 | [Network mocking with `page.route`](lessons/06-network-mocking.md) | Quote Desk | "How do you mock the network? Testing error states?" |
 | 07 | [Trace Viewer & debugging](lessons/07-trace-viewer.md) | Quote Desk | "A test fails only in CI. What do you do?" |
 | 08 | [CI & sharding](lessons/08-ci-and-sharding.md) | both | "How do you run 2,000 tests in 10 minutes?" |
 

@@ -31,14 +31,6 @@ webServer: { reuseExistingServer: !process.env.CI, … },
 3. Each uploads `blob-report-i`, even on failure (`if: !cancelled()`).
 4. `merge-reports` downloads all blobs, merges them, and uploads **one** `playwright-report` artifact (traces included) to download from the run page.
 
-## Cypress → Playwright
-| Cypress | Playwright |
-|---|---|
-| Parallelism and load balancing need **Cypress Cloud** (paid) | `--shard` + `workers`, **free**, works on any CI |
-| `cypress-io/github-action` | Plain `npx playwright test`; the official Docker image `mcr.microsoft.com/playwright` is optional |
-| Dashboard for results | Merged HTML report artifact (or Allure, or a test-management tool via reporters) |
-| One spec file per machine | Test-level splitting with `fullyParallel` |
-
 ## A realistic pipeline strategy (interview gold)
 - **On every PR:** lint and type-check, API tests, then `@smoke` UI on Chromium. Target under 10 minutes.
 - **On merge to main / nightly:** full regression, sharded, on all browser projects (Chromium, Firefox, WebKit) and maybe mobile viewports.

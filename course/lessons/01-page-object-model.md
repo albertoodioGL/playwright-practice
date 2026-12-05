@@ -9,6 +9,8 @@ A page object is a class that wraps one area of the UI. It has two parts:
 
 The test then reads like a business script, and the details of how the DOM works stay in the class.
 
+Locators are **lazy**: a `Locator` is a *description*, not an element. It doesn't touch the DOM until you act or assert, and it's re-resolved every time you use it. That's why storing locators in the constructor is safe.
+
 ```ts
 export class FormLayoutsPage {
   readonly gridForm: Locator;
@@ -20,15 +22,6 @@ export class FormLayoutsPage {
   async submitGridForm(email: string, password: string, option: "Option 1" | "Option 2") { … }
 }
 ```
-
-## Cypress → Playwright
-| Cypress habit | Playwright equivalent |
-|---|---|
-| Custom commands (`cy.login()`) attached to a global `cy` | Methods on a class you import, fully typed and discoverable with autocomplete |
-| "App Actions" (call app code directly) | Possible through `page.evaluate`, but POM plus API setup (lesson 03) is the usual approach |
-| Page objects that return `cy.get(...)` chains | Page objects that expose `Locator`s. Locators are **lazy**: they don't touch the DOM until you act or assert, so storing them in the constructor is safe |
-
-The last row matters most. In Cypress, a stored element goes stale. A Playwright `Locator` is a *description* that is re-resolved every time you use it.
 
 ## Design rules (say these in the interview)
 1. **One class per area, not per URL.** The side menu is on every page, so it gets its own `NavigationPage`.

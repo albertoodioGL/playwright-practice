@@ -34,17 +34,6 @@ Then in the spec: `import { test, expect } from "../fixtures/test"` and `test("�
 | **Option** `[default, { option: true }]` | `failOnConsoleErrors` | Config a test or project can override with `test.use({...})` or in `playwright.config.ts` |
 | **Auto** `{ auto: true }` | `consoleGuard` | Runs for every test without being asked: console-error collection, logging, global mocks |
 
-## Cypress → Playwright
-| Cypress | Playwright |
-|---|---|
-| `beforeEach(() => cy.visit(...))` | A fixture that navigates (`formLayoutsPage`) |
-| `Cypress.Commands.add("login", …)` | A fixture (`api`, `quoteDeskPage`) or a setup project (lesson 04) |
-| `cy.fixture("user.json")` (static data) | Just `import data from "./user.json"`. Playwright "fixtures" mean something different |
-| `Cypress.env()` | Option fixtures, or `process.env` |
-| `before()` for shared setup | Worker-scoped fixture, or a setup project |
-
-⚠️ The naming trap: in Cypress, "fixture" means a static JSON file. In Playwright it means dependency injection. Say this out loud in the interview; it shows you know both tools.
-
 ## Gotchas
 - **Worker fixtures can't use test fixtures** (no `page` inside `apiToken`). That's why `apiToken` builds its own `request.newContext()`.
 - **Teardown order** is the reverse of setup, which is what you want.

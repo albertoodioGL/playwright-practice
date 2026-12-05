@@ -26,16 +26,6 @@ To **observe without changing anything**, use `page.waitForResponse(predicate)` 
    If you `await waitForResponse` *after* the click, the response may already be gone, which makes the test flaky.
 3. **Match narrowly.** Check the method too (`route.request().method()`) when GET and POST share a URL.
 
-## Cypress → Playwright
-| Cypress | Playwright |
-|---|---|
-| `cy.intercept("GET", "/api/carriers", { fixture: "carriers.json" })` | `page.route("**/api/carriers", r => r.fulfill({ json: carriers }))` |
-| `cy.intercept(…).as("save")` + `cy.wait("@save")` | `const p = page.waitForResponse(…)` before the action, then `await p` |
-| `req.reply(res => { res.body.x = 1 })` | `const res = await route.fetch(); route.fulfill({ response: res, json: {...} })` |
-| `req.continue()` / `req.destroy()` | `route.continue()` / `route.abort()` |
-| `cy.wait("@save").its("request.body")` | `response.request().postDataJSON()` |
-| Intercepts reset per test | Same: routes belong to the page or context, and every test gets new ones |
-
 ## What mocking is for (and not for)
 **Good uses:**
 - **Error states** that are hard to reproduce for real: 500 on load, 503 on submit, timeouts.

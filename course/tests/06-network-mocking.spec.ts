@@ -1,4 +1,4 @@
-// LESSON 06: Network mocking with page.route (Cypress: cy.intercept)
+// LESSON 06: Network mocking with page.route
 // Run:  npx playwright test -c course 06
 //
 // Golden rule: register the route BEFORE the action that fires the request.
